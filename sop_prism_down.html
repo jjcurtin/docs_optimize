@@ -332,14 +332,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A <strong>DOWN</strong> message in the PRISM alerts Slack channel means PRISM did not send its heartbeat to Healthchecks.io. Healthchecks expects one at 05:30 and one at 14:30, and waits 30 minutes before alerting.</p>
 <p>The usual causes:</p>
 <ul>
-<li>The VM shut down or restarted, so PRISM is not running</li>
 <li>PRISM is running, but an earlier script hung or is still running and therefore the heartbeat script hasnt run yet</li>
+<li>The VM shut down or restarted, so PRISM is not running</li>
 </ul>
 <section id="restart-prism" class="level2" data-number="18.1">
 <h2 data-number="18.1" class="anchored" data-anchor-id="restart-prism"><span class="header-section-number">18.1</span> Restart PRISM</h2>
 <ol type="1">
-<li><p>Connect to the PRISM VM via the remote desktop app using the ra login in credentials.csv.</p></li>
-<li><p>If the VM restarted, you’ll see a windows login screen: check that the research drive (S:) is connected in File Explorer.Doesn’t matter what user connects, just remember to use <code>&lt;yournetid&gt;@ad.wisc.edu</code></p></li>
+<li><p>Connect to the PRISM VM via the remote desktop app using the ra login in credentials.csv.</p>
+<ol type="a">
+<li>If PRISM is just hung, hit Ctrl-C in the powershell window to interrupt it, then proceed as below to restart it and run any missing scripts.</li>
+</ol></li>
+<li><p>If the VM restarted, you’ll see a windows login screen and first need to check that the research drive (S:) is connected in File Explorer. Doesn’t matter what user connects, just remember to use <code>&lt;yournetid&gt;@ad.wisc.edu</code></p></li>
 <li><p>Open a <strong>normal</strong> (not administrator) PowerShell window in the prism folder (it’s on the taskbar) and start the server in live mode so real texts go out:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\prism<span class="op">.</span><span class="fu">ps1</span> run-live</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
