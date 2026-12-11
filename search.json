@@ -1744,5 +1744,49 @@
       "SOPS",
       "<span class='chapter-number'>17</span>  <span class='chapter-title'>Intro to Support Messages</span>"
     ]
+  },
+  {
+    "objectID": "sop_prism_down.html",
+    "href": "sop_prism_down.html",
+    "title": "18  PRISM Down alerts",
+    "section": "",
+    "text": "18.1 Restart PRISM\nA DOWN message in the PRISM alerts Slack channel means PRISM did not send its heartbeat to Healthchecks.io. Healthchecks expects one at 05:30 and one at 14:30, and waits 30 minutes before alerting.\nThe usual causes:\nIt should print PRISM started in live mode. Leave this window open.",
+    "crumbs": [
+      "SOPS",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>PRISM Down alerts</span>"
+    ]
+  },
+  {
+    "objectID": "sop_prism_down.html#restart-prism",
+    "href": "sop_prism_down.html#restart-prism",
+    "title": "18  PRISM Down alerts",
+    "section": "",
+    "text": "Connect to the PRISM VM via the remote desktop app using the ra login in credentials.csv.\nIf the VM restarted, you’ll see a windows login screen: check that the research drive (S:) is connected in File Explorer.Doesn’t matter what user connects, just remember to use (ad.wisc.edu?)\nOpen a normal (not administrator) PowerShell window in the prism folder (it’s on the taskbar) and start the server in live mode so real texts go out:\n.\\prism.ps1 run-live\n\n\n\nIf it says Refusing to start, the PID file from before the crash is left over. Run stop_server.py to clear it, then start again. Don’t delete the PID file by hand.\nOpen a second PowerShell window in the same folder and start the interface:\n.\\prism.ps1 interface\nType check. It should show Mode: live and a short uptime.",
+    "crumbs": [
+      "SOPS",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>PRISM Down alerts</span>"
+    ]
+  },
+  {
+    "objectID": "sop_prism_down.html#rerun-the-missed-scripts",
+    "href": "sop_prism_down.html#rerun-the-missed-scripts",
+    "title": "18  PRISM Down alerts",
+    "section": "18.2 Rerun the missed scripts",
+    "text": "18.2 Rerun the missed scripts\nPRISM does not catch up after a restart: any task whose time has already passed is skipped for the day.\nDepending on the current time, you may need to run some missed ones by hand, in order, each after the last one finishes.\n** NOTE: If an SMS task (07:00, 16:00) is imminent, you may wish to shut down PRISM while you run scripts, so you can bring it back up and send the proper SMS manually. To do so, in the PS window where you ran prism.ps1 run-live, hit Ctrl+C until you get an interrupt message. Then run cd C:/github/proj_optimize so you’re in the right place to run the scripts.**\nThen figure out what scripts you need to run:\n\nFind where the script schedule stopped. In the Powershell window you can run Rscript scripts/scripts_staff/check_prism_status.R, it will tell you the last failure and the last success.\nScript order. Find the last successful script in this list and identify what all you need to run manually. Note that the evening scripts are needed before the make_features runs in the AM, if you have time, but skip them if it’s really close to 7am and you’re okay to get them out based on earlier GPS data:\n\n\n\n\nTime\nScript\nNeeded for\n\n\n\n\n00:01\nget_qualtrics.R\n07:00 message\n\n\n00:05\nmake_features.R\n07:00 message\n\n\n00:30\nmake_importance.R\n07:00 message\n\n\n00:45\nget_activity.R\n07:00 message\n\n\n01:00\nget_tone.R\n07:00 message\n\n\n01:05\ngather_output.R\n07:00 message\n\n\n03:00\nmake_daily_messages.R\n07:00 message\n\n\n03:20\ncheck_message_flags.R\n07:00 message\n\n\n05:30\nmake_prism_alerts.R\nHeartbeat\n\n\n06:30\nmake_feedback_survey.R\n07:00 message\n\n\n11:50\nget_qualtrics.R\n12:00 reminder\n\n\n11:55\nmake_reminders.R\n12:00 reminder\n\n\n12:10\nget_followmee.R\n16:00 reflection\n\n\n12:15\nmake_gps.R (~30 min)\n16:00 reflection\n\n\n13:30\nget_qualtrics.R\n16:00 reflection\n\n\n13:45\nfind_new_places.R\n16:00 reflection\n\n\n14:15\nmake_daily_survey.R\n16:00 reflection\n\n\n14:30\nmake_prism_alerts.R\nHeartbeat\n\n\n18:50\nget_qualtrics.R\n19:00 reminder\n\n\n18:55\nmake_reminders.R\n19:00 reminder\n\n\n21:40\nget_followmee.R\n07:00 message (skip if short on time)\n\n\n21:45\nmake_gps.R (~30 min)\n07:00 message (skip if short on time)\n\n\n23:35\nget_qualtrics.R\n07:00 message (skip if short on time)\n\n\n23:40\nfind_new_places.R\n07:00 message (skip if short on time)\n\n\n23:45\nmake_adherence.R\nData upkeep, no text that day\n\n\n\nAfter the last row, continue from the top. You don’t need to run the data upkeep or heartbeat scripts if you dont have time.\n\nRun each missed script from powershell, using the list above: Rscript automation/get_qualtrics.R etc. This runs each in a fresh R session, which avoids errors you can get running it from RStudio.\ncd back into the PRISM directory and restart PRISM.\nIf PRISM missed a scheduled SMS time (07:00 or 16:00), that send was skipped but you can now send it manually using the interface, from participants with send_ema or send_feedback.",
+    "crumbs": [
+      "SOPS",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>PRISM Down alerts</span>"
+    ]
+  },
+  {
+    "objectID": "sop_prism_down.html#check-it-worked",
+    "href": "sop_prism_down.html#check-it-worked",
+    "title": "18  PRISM Down alerts",
+    "section": "18.3 Check it worked",
+    "text": "18.3 Check it worked\n\nRunning make_prism_alerts.R after everything else restarts the heartbeat, and an UP message appears in the alerts channel within a minute or two.\nMessage Susan: when PRISM went down (the last SUCCESS time), what you reran, and anything that failed. She’ll look into why the VM went down.",
+    "crumbs": [
+      "SOPS",
+      "<span class='chapter-number'>18</span>  <span class='chapter-title'>PRISM Down alerts</span>"
+    ]
   }
 ]
