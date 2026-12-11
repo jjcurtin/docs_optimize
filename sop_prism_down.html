@@ -303,7 +303,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#restart-prism" id="toc-restart-prism" class="nav-link active" data-scroll-target="#restart-prism"><span class="header-section-number">18.1</span> Restart PRISM</a></li>
   <li><a href="#rerun-the-missed-scripts" id="toc-rerun-the-missed-scripts" class="nav-link" data-scroll-target="#rerun-the-missed-scripts"><span class="header-section-number">18.2</span> Rerun the missed scripts</a></li>
-  <li><a href="#check-it-worked" id="toc-check-it-worked" class="nav-link" data-scroll-target="#check-it-worked"><span class="header-section-number">18.3</span> Check it worked</a></li>
+  <li><a href="#followup-tasks" id="toc-followup-tasks" class="nav-link" data-scroll-target="#followup-tasks"><span class="header-section-number">18.3</span> Followup tasks</a></li>
   </ul>
 </nav>
     </div>
@@ -340,25 +340,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><p>Connect to the PRISM VM via the remote desktop app using the ra login in credentials.csv.</p>
 <ol type="a">
-<li>If PRISM is just hung, hit Ctrl-C in the powershell window to interrupt it, then proceed as below to restart it and run any missing scripts.</li>
+<li>If PRISM is just hung, you won’t see a login screen, but will see the powershell window running PRISM. hit Ctrl-C in the powershell window to interrupt it, then proceed as below to restart it and run any missing scripts.</li>
 </ol></li>
 <li><p>If the VM restarted, you’ll see a windows login screen and first need to check that the research drive (S:) is connected in File Explorer. Doesn’t matter what user connects, just remember to use <code>&lt;yournetid&gt;@ad.wisc.edu</code></p></li>
-<li><p>Open a <strong>normal</strong> (not administrator) PowerShell window in the prism folder (it’s on the taskbar) and start the server in live mode so real texts go out:</p>
+<li><p>Open a <strong>normal</strong> (not administrator) PowerShell window in the prism folder (it’s on the taskbar if not already open) and start the server in live mode so real texts go out:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\prism<span class="op">.</span><span class="fu">ps1</span> run-live</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 </ol>
 <p>It should print <code>PRISM started in live mode.</code> Leave this window open.</p>
 <ol start="4" type="1">
-<li><p>If it says <strong>Refusing to start</strong>, the PID file from before the crash is left over. Run <code>stop_server.py</code> to clear it, then start again. Don’t delete the PID file by hand.</p></li>
-<li><p>Open a <strong>second</strong> PowerShell window in the same folder and start the interface:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\prism<span class="op">.</span><span class="fu">ps1</span> interface</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Type <code>check</code>. It should show <code>Mode: live</code> and a short uptime.</p></li>
+<li>If it says <strong>Refusing to start</strong>, the PID file from before the crash is left over. Run <code>stop_server.py</code> to clear it, then start again. Don’t delete the PID file by hand.</li>
+<li>Open a <strong>second</strong> PowerShell window in the same folder and start the interface: <code>.\prism.ps1 interface</code></li>
+<li>Type <code>check</code>. It should show <code>Mode: live</code> and a short uptime.</li>
 </ol>
 </section>
 <section id="rerun-the-missed-scripts" class="level2" data-number="18.2">
 <h2 data-number="18.2" class="anchored" data-anchor-id="rerun-the-missed-scripts"><span class="header-section-number">18.2</span> Rerun the missed scripts</h2>
 <p>PRISM does not catch up after a restart: any task whose time has already passed is skipped for the day.</p>
 <p>Depending on the current time, you may need to run some missed ones by hand, in order, each after the last one finishes.</p>
-<p>** NOTE: If an SMS task (07:00, 16:00) is imminent, you may wish to shut down PRISM while you run scripts, so you can bring it back up and send the proper SMS manually. To do so, in the PS window where you ran <code>prism.ps1 run-live</code>, hit Ctrl+C until you get an interrupt message. Then run <code>cd C:/github/proj_optimize</code> so you’re in the right place to run the scripts.**</p>
+<p>** NOTE: If an SMS task (07:00, 16:00) is imminent, you may wish to shut down PRISM while you run scripts, so you can bring it back up and send the proper SMS manually after the correct time BUT with the correct data. To do so, in the PS window where you ran <code>prism.ps1 run-live</code>, hit Ctrl+C until you get an interrupt message. Then run <code>cd C:/github/proj_optimize</code> so you’re in the right place to run the scripts.**</p>
 <p>Then figure out what scripts you need to run:</p>
 <ol type="1">
 <li>Find where the script schedule stopped. In the Powershell window you can run <code>Rscript scripts/scripts_staff/check_prism_status.R</code>, it will tell you the last failure and the last success.</li>
@@ -504,14 +503,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol start="3" type="1">
 <li><p>Run each missed script from powershell, using the list above: <code>Rscript automation/get_qualtrics.R</code> etc. This runs each in a fresh R session, which avoids errors you can get running it from RStudio.</p></li>
 <li><p>cd back into the PRISM directory and restart PRISM.</p></li>
-<li><p>If PRISM missed a scheduled SMS time (07:00 or 16:00), that send was skipped but you can now send it manually using the interface, from <code>participants</code> with <code>send_ema</code> or <code>send_feedback</code>.</p></li>
+<li><p>If PRISM missed a scheduled SMS time (07:00 or 16:00), that send was skipped but you can now send it manually using the interface, from the <code>participants</code> menu with <code>send_ema</code> or <code>send_feedback</code>.</p></li>
 </ol>
 </section>
-<section id="check-it-worked" class="level2" data-number="18.3">
-<h2 data-number="18.3" class="anchored" data-anchor-id="check-it-worked"><span class="header-section-number">18.3</span> Check it worked</h2>
-<ul class="task-list">
-<li><label><input type="checkbox">Running <code>make_prism_alerts.R</code> after everything else restarts the heartbeat, and an <strong>UP</strong> message appears in the alerts channel within a minute or two.</label></li>
-<li><label><input type="checkbox">Message Susan: when PRISM went down (the last SUCCESS time), what you reran, and anything that failed. She’ll look into why the VM went down.</label></li>
+<section id="followup-tasks" class="level2" data-number="18.3">
+<h2 data-number="18.3" class="anchored" data-anchor-id="followup-tasks"><span class="header-section-number">18.3</span> Followup tasks</h2>
+<ul>
+<li>Running <code>make_prism_alerts.R</code> after everything else restarts the heartbeat, and an <strong>UP</strong> message appears in the alerts channel within a minute or two.</li>
+<li>Message Susan: when PRISM went down (the last SUCCESS time), what you reran, and anything that failed. She’ll look into why the VM went down.</li>
 </ul>
 
 
